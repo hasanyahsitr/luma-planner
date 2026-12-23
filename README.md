@@ -2,7 +2,7 @@
 
 **[Tarayıcıda aç](https://hasanyahsitr.github.io/luma-planner/) · [ZIP indir](https://github.com/hasanyahsitr/luma-planner/releases/latest/download/Luma.zip) · [Sürümler](https://github.com/hasanyahsitr/luma-planner/releases)**
 
-Luma, gününü Türkçe planlayabileceğin açık kaynak bir ajanda. Hesap açmadan çalışır. Her alışkanlık bir yıldız yakar. Su hedefini de tamamladığında manzaranın tamamı ışıldar.
+Luma, gününü Türkçe planlayabileceğin açık kaynak bir ajanda. Hesap açmadan çalışır. Kış köyünde her alışkanlık bir süsü aydınlatır. Su hedefin dahil tüm ışıkları yaktığında ağacın yıldızı parlar.
 
 ![Örnek verilerle Luma’da bir akşam](docs/luma.png)
 
@@ -11,6 +11,13 @@ Luma, gününü Türkçe planlayabileceğin açık kaynak bir ajanda. Hesap açm
 - **Web veya telefon** — [Luma'yı aç](https://hasanyahsitr.github.io/luma-planner/). İlk yükleme ve çevrimdışı hazırlık için internet gerekir. Destekleyen tarayıcılarda uygulamayı yükleyebilir veya ana ekrana ekleyebilirsin.
 - **Bilgisayarda tek dosya** — [Luma.zip](https://github.com/hasanyahsitr/luma-planner/releases/latest/download/Luma.zip) dosyasını kalıcı bir klasöre çıkar. `Luma.html` dosyasına çift tıkla. Ek bir kurulum veya internet bağlantısı gerekmez. Chromium tabanlı tarayıcılarla test edildi. Bazı tarayıcılar yerel dosyaların veri kaydetmesini sınırlar.
 - **Kendi sunucunda** — Aşağıdaki derlemeyi yap. `dist/` içeriğini HTTPS üzerinden statik olarak sun. Veritabanı veya API anahtarı gerekmez. Web sürümünün güncellenmesi için açık Luma sekmelerini kapatıp yeniden aç.
+
+## Kış köyünü keşfet
+
+- Bir süse dokun veya klavyeyle seçip Enter’a bas. İlgili kart da işaretlenir. Tekrar seçerek geri alabilirsin. Yedi süsten sonra zincirin altındaki sayfa düğmesini kullan.
+- Mavi damladan su miktarını değiştir. Işık sayısına dokunarak tüm hedefleri tek listede gör.
+- Sağ üstteki güneş veya ay düğmesiyle saati seç. Otomatik modda cihazın yerel saatine göre gündüz 07.00, gün batımı 17.00 ve gece 19.00’da başlar. Selamlama her zaman gerçek saate göre yapılır.
+- **İstatistikler** içinde son 12 haftadan bir güne dokunarak o günün alışkanlıklarını gör. Doluluk, o gün için planlanan alışkanlıkların tamamlanma oranını gösterir. Su ayrı izlenir.
 
 ## İlk gün
 

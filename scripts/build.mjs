@@ -25,6 +25,8 @@ export async function compile(dev = false) {
   const images = { logo: url("image/svg+xml", logo) };
   for (const [name, width] of Object.entries({
     winter: 2172,
+    day: 1920,
+    dusk: 1920,
     themes: 1254,
     habits: 440,
   })) {
@@ -36,7 +38,7 @@ export async function compile(dev = false) {
         .toBuffer(),
     );
   }
-  let css = read("src/style.css");
+  let css = read("src/style.css") + "\n" + read("src/village.css");
   for (const [key, value] of Object.entries(images))
     css = css.replaceAll("@" + key + "@", value);
   for (const name of ["lora", "plus-jakarta-sans"]) {

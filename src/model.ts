@@ -113,6 +113,7 @@ export const schema = z.object({
   version: z.literal(1),
   name: z.string().max(24),
   theme: num(3),
+  daylight: z.enum(["auto", "day", "dusk", "night"]).optional(),
   motion: z.boolean(),
   waterGoal: num(30, 1),
   habits: list(habit),
@@ -280,4 +281,52 @@ export function fitDay(tasks: Task[], day: string, from: string, to: string) {
     slots: slots.sort((a, b) => a.time.localeCompare(b.time)),
     left: waiting.length - slots.length,
   };
+}
+
+export function villageTime(hour: number, choice: Data["daylight"] = "auto") {
+  if (choice !== "auto") return choice;
+  return hour >= 7 && hour < 17
+    ? "day"
+    : hour >= 17 && hour < 19
+      ? "dusk"
+      : "night";
+}
+export function dailyLights(data: Data, date: string) {
+  const record = entry(data, date);
+  const habits = available(data, date).map((h) => ({
+    id: h.id,
+    title: h.title,
+    detail: h.detail,
+    icon: h.icon,
+    on: record.checks.includes(h.id),
+  }));
+  return [
+    ...habits,
+    {
+      id: null,
+      title: "Su hedefi",
+      detail: record.water + " / " + data.waterGoal + " bardak",
+      icon: -1,
+      on: record.water >= data.waterGoal,
+    },
+  ];
+}
+export type Light = ReturnType<typeof dailyLights>[number];
+
+export function habitHistory(data: Data, today: string) {
+  const monday = shift(today, -77 - ((dateOf(today).getDay() + 6) % 7));
+  return Array.from({ length: 84 }, (_, index) => {
+    const date = shift(monday, index);
+    const checks = entry(data, date).checks;
+    const planned = date > today ? [] : available(data, date);
+    const done = planned.filter((h) => checks.includes(h.id));
+    return {
+      date,
+      planned,
+      done,
+      level: planned.length
+        ? Math.ceil((4 * done.length) / planned.length)
+        : -1,
+    };
+  });
 }

@@ -1348,3 +1348,114 @@ progress {
     transition: none !important;
   }
 }
+
+.heatmap {
+  display: grid;
+  grid-template-columns: minmax(0, 1.65fr) minmax(200px, 1fr);
+  gap: 24px;
+}
+.activity {
+  display: flex;
+  gap: 10px;
+  height: 235px;
+}
+.weeklabels,
+.weeks {
+  display: grid;
+  grid-template-rows: repeat(7, 1fr);
+  gap: 5px;
+}
+.weeklabels {
+  align-items: center;
+}
+.weeks {
+  grid-auto-flow: column;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  flex: 1;
+}
+.weeks button {
+  border-radius: 5px;
+}
+.weeks button:disabled {
+  visibility: hidden;
+}
+.weeks button[aria-pressed="true"] {
+  outline: 2px solid var(--ink);
+  outline-offset: 1px;
+}
+.weeks button:is(:hover, :focus-visible) {
+  outline: 2px solid #ffd897;
+  outline-offset: 1px;
+}
+[data-level] {
+  background: var(--soft);
+}
+[data-level="-1"] {
+  background: transparent;
+  border: 1px solid var(--line);
+}
+[data-level="1"] {
+  background: color-mix(in srgb, var(--accent) 30%, var(--card));
+}
+[data-level="2"] {
+  background: color-mix(in srgb, var(--accent) 55%, var(--card));
+}
+[data-level="3"] {
+  background: color-mix(in srgb, var(--accent) 75%, var(--card));
+}
+[data-level="4"] {
+  background: var(--accent);
+}
+.details {
+  border: 1px solid var(--line);
+  padding: 16px;
+  border-radius: 14px;
+  max-height: 235px;
+  overflow: auto;
+}
+.details small {
+  margin: 4px 0 14px;
+}
+.details .row {
+  font-size: 13px;
+  margin: 9px 0;
+}
+.details .tick {
+  color: var(--accent);
+  width: 17px;
+  height: 17px;
+}
+.heatkey {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  margin-top: 17px;
+}
+.heatkey i {
+  width: 12px;
+  height: 12px;
+  border-radius: 3px;
+}
+@media (max-width: 770px) {
+  .heatmap {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+  }
+  .weeks,
+  .weeklabels {
+    gap: 3px;
+  }
+  .activity {
+    gap: 6px;
+    height: 195px;
+  }
+  .weeklabels small {
+    font-size: 10px;
+  }
+  .weeks button {
+    border-radius: 4px;
+  }
+  .weeks button[aria-pressed="true"] {
+    outline-offset: 0;
+  }
+}

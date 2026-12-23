@@ -1,6 +1,6 @@
 {
   "name": "luma-planner",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Offline personal planner with Turkish quick capture, time blocking, habits, focus and journaling.",
   "scripts": {
     "test": "tsx --test tests/*.test.ts",

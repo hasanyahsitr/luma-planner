@@ -99,3 +99,11 @@ export async function restore(file: File) {
     alert("Bu dosya geçerli bir Luma yedeği değil. Kayıtlar değiştirilmedi.");
   }
 }
+
+export function toggleHabit(id: string, date: string) {
+  return changeDay(date, (d) => {
+    d.checks = d.checks.includes(id)
+      ? d.checks.filter((i) => i !== id)
+      : [...d.checks, id];
+  });
+}

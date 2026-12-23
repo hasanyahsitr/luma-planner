@@ -15,9 +15,9 @@ await click("Ayarlar");
 await page.getByLabel("Adın").fill("Deniz");
 await click("Kaydet");
 await click("Bugün");
-await click(/Kitap oku/);
-await click(/Yürüyüş/);
-await click(/Meditasyon/);
+await click(/^Kitap oku/);
+await click(/^Yürüyüş/);
+await click(/^Meditasyon/);
 await click(/^Harika/);
 for (let i = 0; i < 5; i++) await click("Bir bardak ekle");
 for (const title of [

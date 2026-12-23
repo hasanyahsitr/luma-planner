@@ -10,29 +10,19 @@ import {
   ListChecks,
   Menu,
   NotebookPen,
-  Palette,
   Pause,
   Play,
   RotateCcw,
   Settings,
   Sparkles,
   Sprout,
-  Star,
   Target,
   Timer,
   Upload,
   Wallet,
   X,
 } from "lucide-react";
-import {
-  available,
-  entry,
-  finishTimer,
-  keyOf,
-  nice,
-  pad,
-  themes,
-} from "./model";
+import { finishTimer, keyOf, pad, themes } from "./model";
 import {
   backup,
   edit,
@@ -42,6 +32,7 @@ import {
   useData,
 } from "./storage";
 import { Icon, Modal, Panel } from "./ui";
+import { Hero } from "./village";
 import { Calendar, TaskList, editTimer } from "./agenda";
 import { Habits, Water, Journal, Stats } from "./daily";
 import { Library, Goals, Budget } from "./collections";
@@ -156,7 +147,7 @@ function Preferences() {
           </label>
         </div>
       </Panel>
-      <Panel title="Luma Planner · 0.1.0" icon={Sparkles}>
+      <Panel title="Luma Planner · 0.2.0" icon={Sparkles}>
         <p>
           MIT lisanslı, açık kaynak günlük planlayıcı. İnternetsiz kullanım için
           kurulu web sürümünü veya taşınabilir HTML dosyasını kullan.
@@ -273,123 +264,6 @@ function Focus() {
     </>
   );
 }
-function Hero({ today }: { today: string }) {
-  const data = useData();
-  const [modal, show] = useState("");
-  const r = entry(data, today);
-  const h = new Date().getHours();
-  const greeting =
-    h < 5
-      ? "İyi geceler"
-      : h < 12
-        ? "Günaydın"
-        : h < 18
-          ? "İyi günler"
-          : "İyi akşamlar";
-  const lights = [
-    ...available(data, today).map(
-      (h) => [h.title, r.checks.includes(h.id)] as const,
-    ),
-    ["Su hedefi", r.water >= data.waterGoal] as const,
-  ];
-  const score = lights.filter((l) => l[1]).length;
-  return (
-    <section
-      className={
-        "hero theme" + data.theme + (score === lights.length ? " lit" : "")
-      }
-    >
-      <div className={"scene theme" + data.theme} />
-      <div className="particles" aria-hidden>
-        {Array.from({ length: 38 }, (_, i) => (
-          <i
-            key={i}
-            style={{
-              left: ((i * 37) % 100) + "%",
-              animationDelay: -((i * 13) % 19) + "s",
-              animationDuration: 10 + (i % 9) + "s",
-              opacity: 0.4 + (i % 6) * 0.1,
-              width: 2 + (i % 3) + "px",
-            }}
-          />
-        ))}
-      </div>
-      <div className="glints" aria-hidden>
-        {lights
-          .filter((l) => l[1])
-          .slice(0, 12)
-          .map((_, i) => (
-            <i
-              key={i}
-              style={{
-                left: [69, 81, 56, 91, 61, 75, 48, 85, 66, 77, 93, 53][i] + "%",
-                top: [23, 58, 41, 32, 64, 46, 24, 36, 59, 14, 69, 55][i] + "%",
-                animationDelay: i * 0.13 + "s",
-              }}
-            />
-          ))}
-      </div>
-      <Icon
-        cls="palette"
-        icon={Palette}
-        label="Manzara seç"
-        onClick={() => show("Manzara seç")}
-      />
-      <div className="welcome">
-        <h1>
-          {greeting}
-          {data.name ? ", " + data.name : "!"} <Sparkles />
-        </h1>
-        <div className="date">
-          <CalendarDays />
-          {nice(today)}
-        </div>
-        <button
-          className="lights"
-          onClick={() => show("Günün ışıkları")}
-          aria-label={"Günün ışıkları " + score + " / " + lights.length}
-        >
-          <span className="stars">
-            {lights.slice(0, 7).map(([name, on], i) => (
-              <Star
-                key={i}
-                className={on ? "on" : ""}
-                fill="currentColor"
-                aria-label={name}
-              />
-            ))}
-          </span>
-          {score === lights.length
-            ? "Tüm ışıklar yandı!"
-            : score + " / " + lights.length + " ışık"}
-        </button>
-      </div>
-      {modal && (
-        <Modal title={modal} close={() => show("")}>
-          {modal === "Manzara seç" ? (
-            <Themes />
-          ) : (
-            <>
-              <p>
-                Her günlük alışkanlık ve su hedefin bir yıldız yakar. Hepsi
-                yanınca manzaran ışıldar.
-              </p>
-              {lights.map(([title, on], i) => (
-                <div className="row" key={i}>
-                  <Star
-                    color={on ? "#ffdc89" : "#9691b3"}
-                    fill={on ? "#ffdc89" : "none"}
-                  />
-                  {title}
-                </div>
-              ))}
-            </>
-          )}
-        </Modal>
-      )}
-    </section>
-  );
-}
 function App() {
   const data = useData();
   const [page, go] = useState(0),
@@ -432,7 +306,7 @@ function App() {
   }
   const screens = [
     <>
-      <Hero today={today} />
+      <Hero today={today} themes={<Themes />} />
       <div className="dashboard">
         <Habits today={today} />
         <Water today={today} />

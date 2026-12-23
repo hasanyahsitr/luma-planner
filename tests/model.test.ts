@@ -2,6 +2,9 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {
   fitDay,
+  villageTime,
+  habitHistory,
+  dailyLights,
   entry,
   finishTimer,
   fresh,
@@ -125,4 +128,34 @@ test("planning respects fixed blocks, priority, midnight and smaller gaps", () =
     ).slots[0].time,
     "00:10",
   );
+});
+
+test("clock follows local time and respects a manual override", () => {
+  assert.deepEqual(
+    [0, 6, 7, 16, 17, 18, 19, 23].map((h) => villageTime(h)),
+    ["night", "night", "day", "day", "dusk", "dusk", "night", "night"],
+  );
+  assert.equal(villageTime(8, "night"), "night");
+  const old = fresh(date);
+  assert.equal(villageTime(12, schema.parse(old).daylight), "day");
+});
+test("a light stays attached to its habit when an earlier check is undone", () => {
+  const d = fresh(date);
+  const checks = d.habits.slice(0, 2).map((h) => h.id);
+  d.days[date] = { ...entry(d, date), water: d.waterGoal, checks };
+  checks.shift();
+  assert.deepEqual(
+    dailyLights(d, date).map((l) => l.on),
+    [false, true, false, false, true],
+  );
+});
+test("12 weeks from Monday include only planned habits and valid dates", () => {
+  const d = fresh(date);
+  d.days[date] = { ...entry(d, date), checks: [d.habits[0].id] };
+  const history = habitHistory(d, date);
+  assert.equal(history.length, 84);
+  assert.equal(history[77].date, "2026-12-28");
+  assert.equal(history[80].level, 1);
+  assert.equal(history[81].level, -1);
+  assert.equal(history[79].level, -1);
 });

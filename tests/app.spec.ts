@@ -9,7 +9,7 @@ test("portable file, habit, hydration and offline persistence", async ({
 }) => {
   await context.setOffline(true);
   await p.goto(local);
-  await button(p, /Kitap oku/).click();
+  await button(p, /^Kitap oku/).click();
   for (let i = 0; i < 8; i++) await button(p, "Bir bardak ekle").click();
   await p.reload();
   await expect(button(p, "Günün ışıkları 2 / 5")).toBeVisible();
@@ -96,7 +96,7 @@ test("mobile navigation, themes, forms, no page overflow", async ({
   await button(p, "Alışkanlık ekle").click();
   await p.getByRole("textbox", { name: "Alışkanlık" }).fill("Çizim");
   await button(p, "Kaydet").click();
-  await expect(button(p, /Çizim/)).toBeVisible();
+  await expect(button(p, /^Çizim/)).toBeVisible();
 });
 
 test("budget, book, goal and day plan round trip", async ({ page: p }) => {
@@ -140,11 +140,68 @@ test("theme, mobile focus and keyboard support", async ({ page: p }) => {
   await button(p, "Manzara seç").click();
   await button(p, "Mercan resifi").click();
   await p.keyboard.press("Escape");
-  await button(p, /Kitap oku/).focus();
+  await button(p, /^Kitap oku/).focus();
   await p.keyboard.press("Space");
   await expect(button(p, "Günün ışıkları 1 / 5")).toBeVisible();
   await button(p, "25:00").click();
   await button(p, "5 dk").click();
   await button(p, "Başlat").click();
   await expect(button(p, "Duraklat")).toBeVisible();
+});
+
+test("ornaments sync both ways, water activates last star and undo works", async ({
+  page: p,
+}) => {
+  await p.goto("/");
+  const book = button(p, "Süs · Kitap oku");
+  await book.focus();
+  await p.keyboard.press("Enter");
+  await expect(button(p, /^Kitap oku/)).toHaveAttribute("aria-pressed", "true");
+  await button(p, /^Kitap oku/).click();
+  await expect(book).toHaveAttribute("aria-pressed", "false");
+  for (const name of ["Kitap oku", "Yürüyüş", "Meditasyon", "Günlük yaz"])
+    await button(p, "Süs · " + name).click();
+  const water = button(p, "Süs · Su hedefi");
+  await water.click();
+  for (let n = 0; n < 8; n++) await button(p, "Bardak artır").click();
+  await p.keyboard.press("Escape");
+  await expect(p.locator(".hero.lit .treestar")).toBeVisible();
+  await button(p, "Bir bardak çıkar").click();
+  await expect(p.locator(".hero.lit")).toHaveCount(0);
+  await button(p, "İstatistikler").click();
+  await expect(p.locator(".details")).toContainText(
+    "4 / 4 alışkanlık tamamlandı",
+  );
+  await expect(p.locator(".weeks button[aria-pressed=true]")).toHaveAttribute(
+    "data-level",
+    "4",
+  );
+});
+test("village follows the clock, preserves choice offline and works with 8+ lights", async ({
+  page: p,
+  context,
+}) => {
+  await p.setViewportSize({ width: 360, height: 800 });
+  await p.emulateMedia({ reducedMotion: "reduce" });
+  await p.clock.setFixedTime(new Date("2026-12-23T12:00:00"));
+  await p.goto(local);
+  await expect(p.locator(".scene.day")).toBeVisible();
+  await button(p, "Köyün saati").click();
+  await button(p, "Gün batımı").click();
+  await context.setOffline(true);
+  await p.reload();
+  await expect(p.locator(".scene.dusk")).toBeVisible();
+  for (let i = 0; i < 4; i++) {
+    await button(p, "Alışkanlık ekle").click();
+    await p.getByRole("textbox", { name: "Alışkanlık" }).fill("Gitar " + i);
+    await button(p, "Kaydet").click();
+  }
+  await button(p, "Sonraki süsler").click();
+  await button(p, "Süs · Gitar 3").click();
+  await expect(button(p, "Günün ışıkları 1 / 9")).toBeVisible();
+  await button(p, "Köyün saati").click();
+  await button(p, "Otomatik").click();
+  await expect(p.locator(".scene.day")).toBeVisible();
+  await expect(p.locator(".swing").first()).toHaveCSS("animation-name", "none");
+  expect(await p.evaluate(() => document.body.scrollWidth)).toBe(360);
 });

@@ -20,6 +20,7 @@ import {
   art,
   available,
   entry,
+  habitHistory,
   moods,
   nice,
   scheduled,
@@ -27,7 +28,7 @@ import {
   streak,
   uid,
 } from "./model";
-import { changeDay, edit, useData } from "./storage";
+import { changeDay, edit, useData, toggleHabit } from "./storage";
 import { Add, Art, Face, Glass, Icon, Modal, Panel } from "./ui";
 const days = ["Paz", "Pzt", "Sal", "Çar", "Per", "Cum", "Cmt"];
 export function Habits({
@@ -47,13 +48,6 @@ export function Habits({
     choose(h?.icon ?? 0);
   }
   const dates = Array.from({ length: 7 }, (_, i) => shift(today, i - 6));
-  function toggle(h: Habit, date: string) {
-    changeDay(date, (d) => {
-      d.checks = d.checks.includes(h.id)
-        ? d.checks.filter((i) => i !== h.id)
-        : [...d.checks, h.id];
-    });
-  }
   return (
     <Panel
       title="Alışkanlıklar"
@@ -103,7 +97,7 @@ export function Habits({
                     disabled={!scheduled(h, d)}
                     aria-label={nice(d) + " " + h.title}
                     aria-pressed={entry(data, d).checks.includes(h.id)}
-                    onClick={() => toggle(h, d)}
+                    onClick={() => toggleHabit(h.id, d)}
                   >
                     <small>{nice(d, { weekday: "short" })}</small>
                     {entry(data, d).checks.includes(h.id) ? (
@@ -122,14 +116,26 @@ export function Habits({
           {items.map((h) => (
             <button
               key={h.id}
+              aria-label={h.title}
+              aria-describedby={
+                "goal-" +
+                h.id +
+                (checks.includes(h.id) ? " series-" + h.id : "")
+              }
               aria-pressed={checks.includes(h.id)}
               className={"habit tint" + (h.icon % 4)}
-              onClick={() => toggle(h, today)}
+              onClick={() => toggleHabit(h.id, today)}
             >
               <span className="tick">{checks.includes(h.id) && <Check />}</span>
+              {checks.includes(h.id) && (
+                <span id={"series-" + h.id} className="streak mini">
+                  <Flame />
+                  {streak(data, h, today)} gün
+                </span>
+              )}
               <Art i={h.icon} />
               <b>{h.title}</b>
-              <small>
+              <small id={"goal-" + h.id}>
                 {h.detail ||
                   (h.days.length === 7
                     ? "Her gün"
@@ -451,6 +457,90 @@ export function Journal({
     </>
   );
 }
+function History({ today }: { today: string }) {
+  const data = useData();
+  const [selected, pick] = useState(today);
+  const history = habitHistory(data, today);
+  const active =
+    history.find((d) => d.date === selected) ??
+    history.find((d) => d.date === today)!;
+  const count = history.filter((d) => d.done.length).length;
+  return (
+    <Panel
+      icon={Sprout}
+      title="Alışkanlık takvimi"
+      actions={<small>12 hafta</small>}
+    >
+      <div className="heatmap">
+        <div className="activity">
+          <div className="weeklabels" aria-hidden>
+            {[1, 2, 3, 4, 5, 6, 0].map((i) => (
+              <small key={i}>{days[i]}</small>
+            ))}
+          </div>
+          <div
+            className="weeks"
+            role="group"
+            aria-label="Son 12 haftanın alışkanlıkları"
+          >
+            {history.map(({ date, planned, done, level }) => {
+              const label =
+                nice(date) + " · " + done.length + " / " + planned.length;
+              return (
+                <button
+                  key={date}
+                  disabled={date > today}
+                  title={label}
+                  aria-label={label}
+                  aria-pressed={selected === date}
+                  data-level={level}
+                  onClick={() => pick(date)}
+                />
+              );
+            })}
+          </div>
+        </div>
+        <div className="details" aria-live="polite">
+          <b>
+            {nice(active.date, {
+              weekday: "long",
+              day: "numeric",
+              month: "long",
+            })}
+          </b>
+          <small>
+            {active.planned.length
+              ? active.done.length +
+                " / " +
+                active.planned.length +
+                " alışkanlık tamamlandı"
+              : "Bu gün için planlanmış alışkanlık yok."}
+          </small>
+          {active.planned.map((h) => (
+            <div className="row" key={h.id}>
+              <span
+                className="tick"
+                aria-label={active.done.includes(h) ? "Tamamlandı" : "Açık"}
+              >
+                {active.done.includes(h) && <Check />}
+              </span>
+              {h.title}
+            </div>
+          ))}
+        </div>
+      </div>
+      <div className="heatkey">
+        <small>{count} aktif gün</small>
+        <span className="grow" />
+        <small>Az</small>
+        {[0, 1, 2, 3, 4].map((i) => (
+          <i key={i} data-level={i} />
+        ))}
+        <small>Çok</small>
+      </div>
+    </Panel>
+  );
+}
 export function Stats({ today }: { today: string }) {
   const data = useData();
   const dates = Array.from({ length: 7 }, (_, i) => shift(today, i - 6));
@@ -483,6 +573,7 @@ export function Stats({ today }: { today: string }) {
           </div>
         ))}
       </div>
+      <History today={today} />
       <Panel icon={ChartNoAxesCombined} title="Son 7 gün">
         {dates.map((date, i) => {
           const hs = available(data, date),
