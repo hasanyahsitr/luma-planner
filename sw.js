@@ -1,5 +1,5 @@
 const prefix = "luma-planner-" + self.registration.scope + "-";
-const cacheName = prefix + "f6c830eec5a705";
+const cacheName = prefix + "73d6eda5c7d96f";
 const files = [
   "./",
   "./index.html",
